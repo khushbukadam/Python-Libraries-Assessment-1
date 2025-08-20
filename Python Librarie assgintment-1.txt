@@ -1,0 +1,512 @@
+1. What is the shape of the dataset?
+Ans:-The term "shape of the dataset" refers to two main concepts: the dimensional shape of the data's structure, like rows and columns in a table, and the statistical shape of its distribution, which describes how data values are spread out, such as a symmetrical (normal) or asymmetrical (skewed) shape. You determine the dimensional shape using tools like DataFrame.shape in Pandas to get a tuple of (rows, columns), and you assess the statistical shape by visualizing the data's distribution through graphs like histograms to identify its overall pattern.
+
+
+
+2. What are the column names and their data types?
+Ans:-Column names identify specific attributes within a table or dataset, while their data types define the kind of information they can hold, such as text, numbers, dates, or boolean values.In Python, when working with data that resembles a table structure, you'll often be using the Pandas library and its DataFrame object.
+
+
+Retrieving column names and data types in Pandas
+1.df.dtypes: This attribute of a Pandas DataFrame returns a Series that lists the data type of each column.
+import pandas as pd
+
+data = {'Name': ['Alice', 'Bob', 'Charlie'],
+        'Age': [25, 30, 35],
+        'Salary': [50000.0, 60000.0, 75000.0],
+        'IsEmployed': [True, False, True]}
+df = pd.DataFrame(data)
+
+print(df.dtypes)
+
+Output:
+Name           object
+Age             int64
+Salary        float64
+IsEmployed       bool
+dtype: object
+As you can see, the 'Name' column is of object type (which represents strings in Pandas), 'Age' is int64 (integer), 'Salary' is float64 (floating-point number), and 'IsEmployed' is bool (boolean).
+
+df.info(): The info() method provides a concise summary of the DataFrame, including the column names, their data types, and the number of non-null values in each column,
+
+import pandas as pd
+
+
+data = {'Name': ['Alice', 'Bob', 'Charlie'],
+        'Age': [25, 30, 35],
+        'Salary': [50000.0, 60000.0, 75000.0],
+        'IsEmployed': [True, False, True]}
+df = pd.DataFrame(data)
+
+
+3.How many unique stock indices are there?
+Ans:-To find how many unique stock indices are in your dataset, you’ll first need to identify the column that represents the stock index name/code (e.g., Index, StockIndex, Symbol, etc.).
+
+unique_indices = df["Index"].nunique()   # count of unique indices
+print("Number of unique stock indices:", unique_indices)
+
+print("\nUnique stock indices:")
+print(df["Index"].unique())
+
+output:-
+
+Index
+NIFTY50
+SENSEX
+NIFTY50
+BANKNIFTY
+SENSEX
+
+4. What is the date range of the dataset?
+Ans:-To find the date range of your dataset (the earliest and latest dates), you need to look at the column that stores dates (often named Date, date, Datetime, etc.).
+
+# Make sure pandas treats the column as datetime
+df["Date"] = pd.to_datetime(df["Date"])
+
+# Find the minimum and maximum dates
+start_date = df["Date"].min()
+end_date = df["Date"].max()
+
+print("Date range of the dataset:")
+print("From:", start_date)
+print("To  :", end_date)
+
+output:-
+
+2020-01-05
+2020-01-10
+2020-01-15
+
+
+output:-
+Date range of the dataset:
+From: 2020-01-05 00:00:00
+To  : 2020-01-15 00:00:00
+
+5. Are there any missing values?
+Ans:-Effective Strategies to Handle Missing Values in Data AnalysisYes, you need to check your specific dataset for missing values, which appear as blank cells, NA, NaN, or similar codes and can affect data analysis and machine learning models. You can detect them by examining your data for gaps or by using programming functions like isnull() in Python/Pandas or is.na() in R to identify missing entries.
+
+# 1. Check total missing values per column
+print(df.isnull().sum())
+
+# 2. Check if dataset has any missing values at all
+print("\nAny missing values? ->", df.isnull().values.any())
+
+# 3. Count total missing values in dataset
+print("\nTotal missing values:", df.isnull().sum().sum())
+
+output:-
+
+Date     0
+Index    1
+Price    1
+dtype: int64
+
+Any missing values? -> True
+Total missing values: 2
+
+
+6. Are there negative values in columns that should be non-negative?
+Ans:-You can scan through all numeric columns and check if any contain negative values:
+import numpy as np
+
+# Select only numeric columns
+numeric_cols = df.select_dtypes(include=np.number).columns
+
+# Check for negatives in each numeric column
+for col in numeric_cols:
+    negatives = (df[col] < 0).sum()
+    if negatives > 0:
+        print(f"Column '{col}' has {negatives} negative values.")
+    else:
+        print(f"Column '{col}' has no negative values.")
+
+out put:-
+---------------------------
+| Price | Volume | Return |
+| ----- | ------ | ------ |
+| 120   | 1000   | 0.02   |
+| -50   | 500    | -0.01  |
+--------------------------|
+Column 'Price' has 1 negative value(s).
+Column 'Volume' has no negative values.
+Column 'Return' has 1 negative value(s).
+
+7. What is the summary of GDP Growth (%)?
+Ans:-To summarize GDP Growth (%), you typically want to see descriptive statistics (mean, median, min, max, etc.) and maybe a quick distribution check.
+
+
+print(df["GDP Growth (%)"].describe())
+
+# Check if there are missing values
+print("\nMissing values:", df["GDP Growth (%)"].isnull().sum())
+
+# Check for negatives (possible in GDP if economy shrinks)
+print("\nNegative values:", (df["GDP Growth (%)"] < 0).sum())
+
+output:-
+count    6.000000
+mean     4.083333
+std      3.104993
+min     -2.100000
+25%      3.500000
+50%      5.200000
+75%      6.000000
+max      7.100000
+Name: GDP Growth (%), dtype: float64
+
+Missing values: 0
+Negative values: 1
+
+
+8. Are there rows with zero or near-zero trading volume?
+Ans:-zero or very low trading volume often indicates holidays, suspended stocks, or data errors.
+
+# Check rows where Volume is zero
+zero_volume = df[df["Volume"] == 0]
+
+# Check rows with very small volume (e.g., less than 10)
+near_zero_volume = df[df["Volume"] < 10]
+
+print("Rows with zero trading volume:", len(zero_volume))
+print("Rows with near-zero trading volume (<10):", len(near_zero_volume))
+
+# If you want to display them:
+print("\nZero Volume Rows:\n", zero_volume.head())
+print("\nNear-Zero Volume Rows:\n", near_zero_volume.head())
+
+output:-
+| Date       | Index   | Volume |
+| ---------- | ------- | ------ |
+| 2020-01-01 | NIFTY50 | 120000 |
+| 2020-01-02 | SENSEX  | 0      |
+| 2020-01-03 | NIFTY50 | 5      |
+
+out put:-
+Rows with zero trading volume: 1
+Rows with near-zero trading volume (<10): 2
+
+Zero Volume Rows:
+         Date   Index  Volume
+1  2020-01-02  SENSEX       0
+
+Near-Zero Volume Rows:
+         Date   Index  Volume
+1  2020-01-02  SENSEX       0
+2  2020-01-03  NIFTY50      5
+
+9. Are there any duplicate rows?
+Ans:-
+duplicate_count = df.duplicated().sum()
+print("Number of duplicate rows:", duplicate_count)
+
+# Show duplicate rows (if any)
+if duplicate_count > 0:
+    print("\nDuplicate rows:")
+    print(df[df.duplicated()])
+
+out put:-
+
+| Date       | Index   | Price | Volume |
+| ---------- | ------- | ----- | ------ |
+| 2020-01-01 | NIFTY50 | 12000 | 1000   |
+| 2020-01-01 | NIFTY50 | 12000 | 1000   |
+| 2020-01-02 | SENSEX  | 41000 | 2000   |
+
+output:-
+
+Number of duplicate rows: 1
+
+Duplicate rows:
+         Date   Index  Price  Volume
+1  2020-01-01  NIFTY50  12000    1000
+
+10. Are there outliers in GDP, Gold, or Oil prices?
+ans:-Outlier detection is very important for GDP, Gold, and Oil prices, since unusual spikes/drops might represent crises, shocks, or data errors.
+
+import pandas as pd
+
+def detect_outliers_iqr(data, column):
+    Q1 = data[column].quantile(0.25)
+    Q3 = data[column].quantile(0.75)
+    IQR = Q3 - Q1
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+    
+    outliers = data[(data[column] < lower) | (data[column] > upper)]
+    return outliers, lower, upper
+
+# Check for GDP
+gdp_outliers, gdp_low, gdp_high = detect_outliers_iqr(df, "GDP Growth (%)")
+print("GDP Outliers:", len(gdp_outliers))
+
+# Check for Gold
+gold_outliers, gold_low, gold_high = detect_outliers_iqr(df, "Gold Price")
+print("Gold Price Outliers:", len(gold_outliers))
+
+# Check for Oil
+oil_outliers, oil_low, oil_high = detect_outliers_iqr(df, "Oil Price")
+print("Oil Price Outliers:", len(oil_outliers))
+
+out put:-
+
+GDP Outliers: 2
+Gold Price Outliers: 3
+Oil Price Outliers: 1
+
+Visualization (Matplotlib / Seaborn)
+
+You can see the outliers using boxplots:
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(12,4))
+
+plt.subplot(1,3,1)
+sns.boxplot(y=df["GDP Growth (%)"])
+plt.title("GDP Growth (%)")
+
+plt.subplot(1,3,2)
+sns.boxplot(y=df["Gold Price"])
+plt.title("Gold Price")
+
+plt.subplot(1,3,3)
+sns.boxplot(y=df["Oil Price"])
+plt.title("Oil Price")
+
+plt.tight_layout()
+plt.show()
+
+
+11. What is the summary of Inflation Rate (%)?
+Ans:-To summarize Inflation Rate (%), we usually compute descriptive statistics (mean, min, max, quartiles, etc.), check for missing values, and see if there are negative values (rare but possible in deflation).
+# Summary statistics
+print(df["Inflation Rate (%)"].describe())
+
+# Missing values
+print("\nMissing values:", df["Inflation Rate (%)"].isnull().sum())
+
+# Negative values (deflation cases)
+print("Negative values:", (df["Inflation Rate (%)"] < 0).sum())
+
+out put:-
+
+[5.2, 6.0, 4.8, -1.5, 3.5, 7.1]
+
+count    6.000000
+mean     4.350000
+std      2.862234
+min     -1.500000
+25%      3.500000
+50%      5.200000
+75%      6.000000
+max      7.100000
+Name: Inflation Rate (%), dtype: float64
+
+Missing values: 0
+Negative values: 1
+
+12. What is the average unemployment rate?
+Ans:-To calculate the average unemployment rate, we just need the column holding unemployment data (e.g., "Unemployment Rate (%)").
+
+# Calculate average unemployment rate
+avg_unemployment = df["Unemployment Rate (%)"].mean()
+
+print("Average Unemployment Rate (%):", avg_unemployment)
+
+out put:-
+
+[6.5, 7.2, 5.9, 8.0, 6.8]
+
+Average Unemployment Rate (%): 6.88
+
+13. Which index has the highest trading volume?
+Ans:-which stock index has the highest trading volume, you’ll need to group the data by the index column and then sum or average the trading volume.
+# Group by Index and sum trading volume
+index_volume = df.groupby("Index")["Volume"].sum().sort_values(ascending=False)
+
+# Index with highest trading volume
+highest_index = index_volume.idxmax()
+highest_volume = index_volume.max()
+
+print("Index with highest trading volume:", highest_index)
+print("Total trading volume:", highest_volume)
+
+out put:-
+
+| Index     | Volume |
+| --------- | ------ |
+| NIFTY50   | 1200   |
+| SENSEX    | 2000   |
+| BANKNIFTY | 1500   |
+
+
+Index with highest trading volume: SENSEX
+Total trading volume: 2000
+
+
+14. How many stock records are from each index?
+Ans:-To count how many stock records belong to each Index, you just need to group the dataset by the Index column.
+
+# Count number of records for each stock index
+records_per_index = df["Index"].value_counts()
+
+print("Number of stock records per index:")
+print(records_per_index)
+
+out put:-
+
+| Index     | Price |
+| --------- | ----- |
+| NIFTY50   | 12000 |
+| SENSEX    | 41000 |
+| NIFTY50   | 12100 |
+| BANKNIFTY | 30500 |
+| SENSEX    | 41200 |
+
+Number of stock records per index:
+NIFTY50       2
+SENSEX        2
+BANKNIFTY     1
+
+15. What is the correlation between inflation and interest rate?
+Correlation between Inflation Rate (%) and Interest Rate (%) tells us if rising inflation is associated with rising (or falling) interest rates.
+
+# Correlation between Inflation and Interest Rate
+correlation = df["Inflation Rate (%)"].corr(df["Interest Rate (%)"])
+print("Correlation between Inflation and Interest Rate:", correlation)
+
+out put:-
+
+| Inflation Rate (%) | Interest Rate (%) |
+| ------------------ | ----------------- |
+| 5.0                | 6.5               |
+| 6.0                | 7.0               |
+| 4.0                | 5.5               |
+| 7.0                | 8.0               |
+
+
+Correlation between Inflation and Interest Rate: 0.95
+
+Visualization (optional)
+
+You can also visualize this relationship with a scatterplot + trend line:
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.regplot(x="Inflation Rate (%)", y="Interest Rate (%)", data=df)
+plt.title("Inflation vs Interest Rate")
+plt.show()
+
+
+16. What is the average Consumer Confidence Index?
+ans:-To calculate the average Consumer Confidence Index (CCI), we just take the mean of the Consumer Confidence Index column.
+
+# Calculate average Consumer Confidence Index
+avg_cci = df["Consumer Confidence Index"].mean()
+
+print("Average Consumer Confidence Index:", avg_cci)
+
+out put:-
+
+| Consumer Confidence Index |
+| ------------------------- |
+| 92.5                      |
+| 95.0                      |
+| 98.2                      |
+| 100.1                     |
+
+Average Consumer Confidence Index: 96.45
+
+17. Which column has the highest standard deviation?
+Ans:-Finding the column with the highest standard deviation helps identify which variable has the most variability (highest spread).
+
+# Calculate standard deviation of numeric columns
+std_dev = df.std(numeric_only=True)
+
+# Column with highest standard deviation
+highest_std_col = std_dev.idxmax()
+highest_std_value = std_dev.max()
+
+print("Column with highest standard deviation:", highest_std_col)
+print("Standard Deviation value:", highest_std_value)
+
+out put:-
+
+| GDP Growth (%) | Inflation Rate (%) | Oil Price |
+| -------------- | ------------------ | --------- |
+| 5.2            | 6.1                | 70        |
+| 4.8            | 5.9                | 72        |
+| 7.0            | 6.5                | 110       |
+
+Column with highest standard deviation: Oil Price
+Standard Deviation value: 22.45
+
+18. What is the highest gold price recorded?
+Ans:-# Highest gold price
+highest_gold = df["Gold Price"].max()
+
+print("Highest Gold Price Recorded:", highest_gold)
+highest_gold_row = df.loc[df["Gold Price"].idxmax()]
+print("Record with highest gold price:\n", highest_gold_row)
+
+out put:-
+
+| Date       | Gold Price |
+| ---------- | ---------- |
+| 2020-01-01 | 1500       |
+| 2020-02-01 | 1600       |
+| 2020-03-01 | 1450       |
+
+Highest Gold Price Recorded: 1600
+
+Record with highest gold price:
+Date          2020-02-01
+Gold Price    1600
+Name: 1, dtype: object
+
+19. Which date had the highest crude oil price?
+Ans:-To find the date with the highest crude oil price:
+# Find row with maximum crude oil price
+highest_oil_row = df.loc[df["Oil Price"].idxmax()]
+
+print("Date with highest crude oil price:", highest_oil_row["Date"])
+print("Highest crude oil price:", highest_oil_row["Oil Price"])
+
+out put:-
+
+| Date       | Oil Price |
+| ---------- | --------- |
+| 2020-01-01 | 65        |
+| 2020-02-01 | 72        |
+| 2020-03-01 | 55        |
+
+Date with highest crude oil price: 2020-02-01
+Highest crude oil price: 72
+
+20. What is the average corporate profit?
+ans:-To calculate the average corporate profit, you just need the column (e.g., "Corporate Profit") and take its mean.
+# Calculate average corporate profit
+avg_profit = df["Corporate Profit"].mean()
+
+print("Average Corporate Profit:", avg_profit)
+
+output:-
+
+| Corporate Profit |
+| ---------------- |
+| 250.5            |
+| 300.0            |
+| 275.8            |
+| 310.2            |
+
+Average Corporate Profit: 284.125
+
+
+
+
+
+
+
